@@ -813,7 +813,7 @@ html.phone #ipanel{filter:brightness(1.3)}
 <div class="lic" id="lic"></div>
 <div class="gate" id="gate"><div class="gbox"><h3>청춘음악사</h3><p id="gateMsg">구매하실 때 받은 <b>구매 코드</b>를 넣어 주세요.<br>한 번만 넣으면 다음부터는 바로 켜져요.</p><input id="gateIn" placeholder="CD-XXXX-XXXX" maxlength="14" autocomplete="off"><button class="btn" id="gateOk">켜기</button><small>코드를 잃어버리셨으면 구매하신 곳으로 문의해 주세요</small></div></div>
 <div class="small" id="small"><div class="gbox"><h3>PC에서 열어 주세요</h3>청춘음악사는 <b>컴퓨터·노트북 화면</b>에 맞춰 만들었어요.<br>폰에서는 화면이 작게 보일 수 있어요.<br><br><button class="btn" id="smallOk">그래도 볼게요</button></div></div>
-<div class="foot"><span id="footV">청춘음악사 v1.2</span> · ←→ 고르기 · Enter 재생 · Space 멈춤 · F 뒤집기 · [ ] 기계 바꾸기</div>
+<div class="foot"><span id="footV">청춘음악사 v1.3</span> · ←→ 고르기 · Enter 재생 · Space 멈춤 · F 뒤집기 · [ ] 기계 바꾸기</div>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1507,8 +1507,8 @@ const B32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function licCode(n){const g=h=>{let o='';for(let i=0;i<4;i++){o+=B32[h%32];h=Math.floor(h/32)}return o};return 'CD-'+g(hash(LKEY+n))+'-'+g(hash(n+'#'+LKEY))}
 const TRIAL=!LIC.n;
 function licInit(){
-  if(TRIAL){$('lic').textContent='체험판 · 곡마다 1분까지 들을 수 있어요';$('footV').textContent='청춘음악사 v1.2 체험판 (곡마다 1분)';return}
-  $('lic').textContent=LIC.n+' 정품';$('footV').textContent='청춘음악사 v1.2 · '+LIC.n+' 정품';
+  if(TRIAL){$('lic').textContent='체험판 · 곡마다 1분까지 들을 수 있어요';$('footV').textContent='청춘음악사 v1.3 체험판 (곡마다 1분)';return}
+  $('lic').textContent=LIC.n+' 정품';$('footV').textContent='청춘음악사 v1.3 · '+LIC.n+' 정품';
   const k='rb_lic_'+hash(LIC.n);let ok=false;try{if(LIC.c&&LIC.c===licCode(LIC.n))localStorage.setItem(k,LIC.c);ok=localStorage.getItem(k)===licCode(LIC.n)}catch(e){ok=!!(LIC.c&&LIC.c===licCode(LIC.n))}
   if(ok)return;$('gate').classList.add('on');setTimeout(()=>$('gateIn').focus(),100);
   const tryIt=()=>{const v=$('gateIn').value.trim().toUpperCase().replace(/\s/g,'');
