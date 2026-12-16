@@ -720,12 +720,17 @@ body.dragging .drop{display:grid}
 .toast.on{opacity:1}
 html.phone .mach{transition:width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1)}
 html.phone .flow,html.phone #now{transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
-html.phone body.playing .flow{transform:translateY(-14%) scale(.6);transform-origin:50% 35%}
-html.phone body.playing .flow .card:not(.c0){opacity:.18!important}
-html.phone body.playing #now{transform:translateY(-55%) scale(.8);opacity:.85}
+html.phone body.playing:not(.browse) .flow{transform:translateY(-14%) scale(.6);transform-origin:50% 35%}
+html.phone body.playing:not(.browse) .flow .card:not(.c0){opacity:.18!important}
+html.phone body.playing:not(.browse) #now{transform:translateY(-55%) scale(.8);opacity:.85}
 html.phone body.playing .side{zoom:.78}
-html.phone body.playing .deckwrap{padding-bottom:8px}
+html.phone body.playing:not(.browse) .deckwrap{padding-bottom:8px}
 .foot{position:fixed;right:16px;bottom:4px;font-size:11px;color:#a78b70;z-index:5}
+
+html.phone .shelf{position:relative}
+html.phone body.playing:not(.browse) .shelf::after{content:'👆 여기를 누르면 다른 테이프 고르기';position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:15px;color:#f4e3c3;background:rgba(40,25,12,.72);border:1px solid rgba(244,227,195,.35);padding:5px 14px;border-radius:20px;white-space:nowrap;pointer-events:none;z-index:6}
+html.phone label.btn.mymusic{font-size:19px;padding:10px 20px;background:linear-gradient(#ffd98a,#f0a93c);color:#2a1a0c;border:2px solid #fff3d6;box-shadow:0 0 0 0 rgba(255,200,90,.7);animation:mmPulse 2.4s infinite}
+@keyframes mmPulse{0%{box-shadow:0 0 0 0 rgba(255,200,90,.7)}70%{box-shadow:0 0 0 14px rgba(255,200,90,0)}100%{box-shadow:0 0 0 0 rgba(255,200,90,0)}}
 </style>
 </head>
 <body>
@@ -914,7 +919,7 @@ function buildMachine(id){
 function setBg(key){const light=key==='SUN'||key==='CAMPUS'||key==='SUB'||key==='ROOM'||key==='CAR';const el=document.querySelector('.bgimg');
   el.style.backgroundImage=(light?'linear-gradient(180deg,#1a0e06cc 0%,#1a0e0655 28%,#0000 55%,#0b0604aa 100%)':'linear-gradient(180deg,#120a0ee6 0%,#120a0e99 30%,#120a0e55 60%,#0b0604cc 100%)')+',url('+({CAR:BG_CAR,SUN:BG_SUN,CAMPUS:BG_CAMPUS,CASS:BG_CASS,ROLL:BG_ROLL,SUB:BG_SUB,ROOM:BG_ROOM}[key]||BG_SHOP)+')';
   el.style.setProperty('--bgb',(key==='CAR'?2.5:key==='SUB'?3:key==='ROOM'?3.5:key==='ROLL'?2.5:1.5)+'px');document.body.dataset.bg=key}
-function sizeMachine(){if(!M)return;const side=Math.min(330,Math.max(200,innerWidth*0.17)),arr=(document.getElementById('mPrev')||{}).offsetWidth||80;const PP=document.documentElement.classList.contains('phone')&&document.body.classList.contains('playing');const maxW=PP?Math.min(innerWidth-2*side*0.78-2*(arr+12)-120,1300):Math.min(innerWidth-52-40-2*side-2*(arr+12)-50,1050),maxH=innerHeight*(PP?0.7:(M.W/M.H<1.6?0.56:0.46));const s=Math.min(maxW/M.W,maxH/M.H);$('mach').style.width=M.W*s+'px';$('mach').style.height=M.H*s+'px';$('mach').style.fontSize=(M.counter?M.counter[3]*s*0.62:12)+'px'}
+function sizeMachine(){if(!M)return;const side=Math.min(330,Math.max(200,innerWidth*0.17)),arr=(document.getElementById('mPrev')||{}).offsetWidth||80;const PP=document.documentElement.classList.contains('phone')&&document.body.classList.contains('playing')&&!document.body.classList.contains('browse');const maxW=PP?Math.min(innerWidth-2*side*0.78-2*(arr+12)-120,1300):Math.min(innerWidth-52-40-2*side-2*(arr+12)-50,1050),maxH=innerHeight*(PP?0.7:(M.W/M.H<1.6?0.56:0.46));const s=Math.min(maxW/M.W,maxH/M.H);$('mach').style.width=M.W*s+'px';$('mach').style.height=M.H*s+'px';$('mach').style.fontSize=(M.counter?M.counter[3]*s*0.62:12)+'px'}
 addEventListener('resize',sizeMachine);
 addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)},true);document.addEventListener('scroll',e=>{const t=e.target;if(t&&t!==document&&(t.scrollLeft||t.scrollTop)){t.scrollLeft=0;t.scrollTop=0}},true);
 function keyAct(a){
@@ -930,7 +935,7 @@ function keyAct(a){
 }
 let tuneF=.5;function tuneTo(f){tuneF=f;if(typeof thumbUI==='function')setTimeout(thumbUI,0);if(els.knob2)els.knob2.style.transform=`rotate(${(f-.5)*300}deg)`;if(!els.tn||!M)return;const x0=+els.tn.dataset.x0,x1=+els.tn.dataset.x1;els.tn.style.left=pc(x0+(x1-x0)*f,M.W)}
 function keyDown(k,on){if(!k)return;k.classList.toggle('down',on);if(k._up)bgCrop(k,...(on?k._dn:k._up))}
-function keysUI(){setTimeout(panelUI,0);const k=els.keys||{};const playing=live>=0&&!audio.paused,paused=live>=0&&audio.paused;keyDown(k.play,playing||paused);keyDown(k.pause,paused);if(document.body.classList.contains('playing')!==playing){document.body.classList.toggle('playing',playing);if(document.documentElement.classList.contains('phone'))setTimeout(sizeMachine,20)}const cp=document.querySelector('.cbtns [data-a=play]'),cq=document.querySelector('.cbtns [data-a=pause]');if(cp)cp.classList.toggle('on',playing);if(cq)cq.classList.toggle('on',paused)}
+function keysUI(){setTimeout(panelUI,0);const k=els.keys||{};const playing=live>=0&&!audio.paused,paused=live>=0&&audio.paused;keyDown(k.play,playing||paused);keyDown(k.pause,paused);if(document.body.classList.contains('playing')!==playing){document.body.classList.toggle('playing',playing);if(playing)document.body.classList.remove('browse');if(document.documentElement.classList.contains('phone'))setTimeout(sizeMachine,20)}const cp=document.querySelector('.cbtns [data-a=play]'),cq=document.querySelector('.cbtns [data-a=pause]');if(cp)cp.classList.toggle('on',playing);if(cq)cq.classList.toggle('on',paused)}
 /* 볼륨 */
 function setVol(v){v=Math.max(0,Math.min(100,Math.round(v)));$('vol').value=v;audio.volume=v/100;setVolUI()}
 function setVolUI(){panelUI();thumbUI();const v=+$('vol').value;if(els.fd&&els.fd.vol&&els.fd.vol._place)els.fd.vol._place();$('volv').textContent=v;if(els.knob)els.knob.style.transform=`rotate(${(v/100-.5)*280}deg)`}
@@ -1512,5 +1517,26 @@ var app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-m
 function full(){var d=document.documentElement;if(document.fullscreenElement)return;var p=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):null;if(p&&p.then)p.then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}).catch(function(){})}
 if(app||document.documentElement.classList.contains('phone')){addEventListener('pointerdown',full,{once:true});addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)addEventListener('pointerdown',full,{once:true})});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}
 })()</script>
+
+<script>
+(function(){
+const B=document.body,H=document.documentElement,$=id=>document.getElementById(id);
+let idleT=0,swallow=false;
+function setBrowse(on){if(B.classList.contains('browse')===on){if(on)arm();return}B.classList.toggle('browse',on);setTimeout(()=>{try{sizeMachine()}catch(e){}},20);if(on)arm();else clearTimeout(idleT)}
+function arm(){clearTimeout(idleT);idleT=setTimeout(()=>{if(B.classList.contains('playing'))setBrowse(false)},9000)}
+window.setBrowse=setBrowse;
+const sh=$('shelf');
+sh.addEventListener('pointerdown',e=>{if(!H.classList.contains('phone')||!B.classList.contains('playing'))return;
+  if(!B.classList.contains('browse')){setBrowse(true);swallow=true;e.stopPropagation();e.preventDefault()}else arm()},true);
+sh.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('pointerdown',e=>{if(!B.classList.contains('browse'))return;if(e.target.closest('#shelf'))return;if(e.target.closest('.deckwrap,.mach'))setBrowse(false)},true);
+sh.addEventListener('click',e=>{if(!B.classList.contains('browse'))return;const c=e.target.closest('.card');if(c&&c.classList.contains('c0'))setTimeout(()=>setBrowse(false),1500)});
+/* 내 폰 음악 불러오기 */
+const f=$('files');
+if(H.classList.contains('phone')||matchMedia('(pointer:coarse)').matches){f.setAttribute('accept','audio/*')}
+const lb=f.closest('label');if(lb&&H.classList.contains('phone')){lb.classList.add('mymusic');lb.firstChild.nodeValue='🎵 내 폰 음악 불러오기';lb.addEventListener('click',()=>{try{toast('음악 목록이 열려요 · 곡을 길게 누르면 여러 곡을 한꺼번에 고를 수 있어요')}catch(e){}})}
+const et=$('emptyT');if(et&&H.classList.contains('phone'))et.innerHTML='오른쪽 위 <b>🎵 내 폰 음악 불러오기</b>를 눌러 주세요<small>곡 하나가 카세트테이프 하나가 돼요 · 여러 곡을 한꺼번에 골라도 돼요</small>';
+})();
+</script>
 </body>
 </html>
