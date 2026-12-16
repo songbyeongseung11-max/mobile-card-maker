@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" translate="no">
-<head><script>window.__bu=(function(){const c={};return function(u){if(!/^data:/.test(u))return u;if(c[u])return c[u];try{const i=u.indexOf(','),mt=u.slice(5,u.indexOf(';')),b=atob(u.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);c[u]=URL.createObjectURL(new Blob([a],{type:mt}))}catch(e){c[u]=u}return c[u]}})()</script><meta name="robots" content="noindex,nofollow"><meta name="google" content="notranslate">
+<head><script>window.__PH=((navigator.maxTouchPoints||0)>0||matchMedia('(pointer:coarse)').matches)&&Math.min(screen.width,screen.height)<600</script><script>window.__bu=(function(){const c={};return function(u){if(!/^data:/.test(u))return u;if(c[u])return c[u];try{const i=u.indexOf(','),mt=u.slice(5,u.indexOf(';')),b=atob(u.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);c[u]=URL.createObjectURL(new Blob([a],{type:mt}))}catch(e){c[u]=u}return c[u]}})()</script><meta name="robots" content="noindex,nofollow"><meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>window.__K=1;(function(){var gb=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){var r=gb.call(this),k=window.__K||1;return k===1?r:new DOMRect(r.x/k,r.y/k,r.width/k,r.height/k)};
 function wrap(P,props){if(!P)return;props.forEach(function(n){var d=Object.getOwnPropertyDescriptor(P,n);if(!d||!d.get)return;Object.defineProperty(P,n,{configurable:true,enumerable:d.enumerable,get:function(){var v=d.get.call(this),k=window.__K||1;return k===1?v:v/k}})})}
@@ -985,7 +985,7 @@ function dragVol(el){let sy=null,sv=0;el.addEventListener('pointerdown',e=>{sy=e
 
 /* ===== 소리 (기계별 음색) ===== */
 let AC,N={};
-function setupAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+function setupAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)(window.__PH?{latencyHint:'playback'}:undefined);
   const src=AC.createMediaElementSource(audio),b=t=>{const f=AC.createBiquadFilter();f.type=t;return f};
   N.hp=b('highpass');N.ls=b('lowshelf');N.pk=b('peaking');N.hs=b('highshelf');N.lp=b('lowpass');N.sh={};
   N.dly=AC.createDelay(0.05);N.dly.delayTime.value=0.006;N.out=AC.createGain();
@@ -1494,7 +1494,7 @@ function thumbUI(){if(!M||!M.thumb||!els.tKnurl)return;const T=M.thumb,v=T.src==
   if(d&&d.clientHeight){const s=d.clientHeight/T.drum[3],f=s/d._S;d.style.backgroundSize=`100% ${d._ch*f}px`;d.style.backgroundPositionY=(T.mark*s-(d._pad+(10-v)*d._step+d._step/2)*f)+'px'}
   const k=els.tKnurl,ks=k.clientHeight/T.knurl[3];k.style.backgroundSize=`100% ${k._th*ks}px`;k.style.backgroundPositionY=(v*21*ks)+'px'}
 addEventListener('resize',()=>setTimeout(thumbUI,50));
-let LCNT=null;function frame(now){spineUI();
+let LCNT=null;function frame(now){if(window.__PH&&(window.__fc=!window.__fc)){requestAnimationFrame(frame);return}spineUI();
   const dt=Math.min(.1,(now-last)/1000);last=now;
   const d=audio.duration||0,t=audio.currentTime||0,p=d?t/d:0,playing=live>=0&&!audio.paused;
   if(live>=0){$('barI').style.width=(p*100)+'%';$('lcdTm').textContent=fmt(d-t)}
@@ -1506,7 +1506,7 @@ let LCNT=null;function frame(now){spineUI();
   const tgt=[L,R].map(x=>{const db=20*Math.log10(x+1e-6);return Math.max(0,Math.min(1.08,(db+30)/30))});
   lv=lv.map((v,i)=>v+(tgt[i]-v)*(tgt[i]>v?0.35:0.09));
   (els.ndl||[]).forEach((n,i)=>{const a0=+n.dataset.a0,a1=+n.dataset.a1;n.style.transform=`rotate(${a0+(a1-a0)*Math.min(1.05,lv[i])}deg)`});
-  document.body.style.setProperty('--dv',(0.18+Math.max(lv[0],lv[1])*0.75*(playing?1:0)).toFixed(3));
+  (document.getElementById('disco')||document.body).style.setProperty('--dv',(0.18+Math.max(lv[0],lv[1])*0.75*(playing?1:0)).toFixed(3));
   const k=1+Math.max(lv[0],lv[1])*0.05*(playing?1:0);(els.cones||[]).forEach(c=>c.style.setProperty('--k',1+(k-1)/0.05*(+c.dataset.amt)));
   eqDraw(playing);
   requestAnimationFrame(frame);
